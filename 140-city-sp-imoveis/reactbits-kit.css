@@ -1,0 +1,249 @@
+/* React Bits Free — Executive Zero-Lag Animation & Component Kit (GPU Composite Only) */
+
+:root {
+  --rb-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --rb-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --rb-spotlight: rgba(201, 164, 97, 0.14);
+  --rb-beam: #c9a461;
+  --rb-glare: rgba(255, 255, 255, 0.22);
+}
+
+/* 1. SplitText (crisp masked word slide-up, 100% GPU) */
+.rb-split-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.rb-split-inner {
+  display: inline-block;
+  transform: translate3d(0, 108%, 0);
+  opacity: 0;
+  transition: transform 680ms var(--rb-ease-spring), opacity 520ms var(--rb-ease);
+  transition-delay: var(--rb-delay, 0ms);
+}
+.rb-in .rb-split-inner {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* 2. BlurText (clean composite lift — zero blur repaint jank) */
+.rb-blur-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 520ms var(--rb-ease), transform 520ms var(--rb-ease);
+  transition-delay: var(--rb-delay, 0ms);
+}
+.rb-in .rb-blur-word {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 3. RotatingText (executive inline word slot swap in Hero) */
+.rb-rotate-wrap {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.rb-rotate-item {
+  grid-area: 1 / 1;
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 105%, 0);
+  transition: transform 560ms var(--rb-ease-spring), opacity 420ms var(--rb-ease);
+  pointer-events: none;
+}
+.rb-rotate-item.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+.rb-rotate-item.is-exit {
+  opacity: 0;
+  transform: translate3d(0, -105%, 0);
+}
+
+/* 4. AnimatedContent (staggered GPU reveal for cards & editorial blocks) */
+[data-rb~="animated-content"] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.988);
+  transition: opacity 580ms var(--rb-ease), transform 620ms var(--rb-ease-spring);
+  transition-delay: var(--rb-stagger, 0ms);
+}
+[data-rb~="animated-content"].rb-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* 5. ShinyText (subtle executive specular sheen) */
+[data-rb~="shiny-text"] {
+  background-image: linear-gradient(
+    115deg,
+    currentColor 0%,
+    currentColor 42%,
+    rgba(255, 255, 255, 0.92) 50%,
+    currentColor 58%,
+    currentColor 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: rb-shine 4.8s linear infinite;
+}
+@keyframes rb-shine {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+
+/* 6. SpotlightCard / MagicBento */
+[data-rb~="spotlight"] {
+  position: relative;
+  overflow: hidden;
+}
+[data-rb~="spotlight"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    400px circle at var(--rb-x, 50%) var(--rb-y, 50%),
+    var(--rb-spotlight),
+    transparent 65%
+  );
+  transition: opacity 260ms var(--rb-ease);
+  z-index: 1;
+}
+[data-rb~="spotlight"]:hover::before {
+  opacity: 1;
+}
+
+/* 7. BorderBeam (Stripe/Linear 1px traveling light along flagship widget border) */
+@property --rb-beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+[data-rb~="border-beam"] {
+  position: relative;
+  isolation: isolate;
+}
+[data-rb~="border-beam"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--rb-beam-angle),
+    transparent 0deg,
+    transparent 285deg,
+    var(--rb-beam) 325deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: rb-beam-spin 6.5s linear infinite;
+  z-index: 3;
+}
+@keyframes rb-beam-spin {
+  to { --rb-beam-angle: 360deg; }
+}
+
+/* 8. GlareHover (refined diagonal sheen on CTA buttons) */
+[data-rb~="glare"] {
+  position: relative;
+  overflow: hidden;
+}
+[data-rb~="glare"]::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 36%, var(--rb-glare) 50%, transparent 64%);
+  transform: translateX(-125%) skewX(-18deg);
+  transition: transform 620ms var(--rb-ease);
+  z-index: 2;
+}
+[data-rb~="glare"]:hover::after {
+  transform: translateX(125%) skewX(-18deg);
+}
+
+/* 9. CardSwap (stacked GPU-accelerated editorial review/highlight deck) */
+[data-rb~="card-swap"] {
+  position: relative;
+  min-height: 240px;
+  cursor: pointer;
+}
+[data-rb~="card-swap"] > .rb-swap-card {
+  position: absolute;
+  inset: 0;
+  transition: transform 560ms var(--rb-ease-spring), opacity 420ms var(--rb-ease);
+  transform-origin: center bottom;
+}
+[data-rb~="card-swap"] > .rb-swap-card[data-pos="0"] {
+  z-index: 4;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+[data-rb~="card-swap"] > .rb-swap-card[data-pos="1"] {
+  z-index: 3;
+  opacity: 0.78;
+  transform: translate3d(0, 14px, 0) scale(0.96);
+  pointer-events: none;
+}
+[data-rb~="card-swap"] > .rb-swap-card[data-pos="2"] {
+  z-index: 2;
+  opacity: 0.45;
+  transform: translate3d(0, 26px, 0) scale(0.92);
+  pointer-events: none;
+}
+[data-rb~="card-swap"] > .rb-swap-card[data-pos="hidden"] {
+  z-index: 1;
+  opacity: 0;
+  transform: translate3d(0, -18px, 0) scale(0.95);
+  pointer-events: none;
+}
+
+/* 10. LogoLoop (seamless infinite specialty/trust ticker, pure GPU CSS) */
+[data-rb~="logo-loop"] {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent);
+}
+.rb-loop-track {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  width: max-content;
+  animation: rb-loop-scroll var(--rb-loop-speed, 30s) linear infinite;
+}
+[data-rb~="logo-loop"]:hover .rb-loop-track {
+  animation-play-state: paused;
+}
+@keyframes rb-loop-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* 11. Optional Magnet / Tilted (restrained opt-in) */
+[data-rb~="magnet"] { transition: transform 220ms var(--rb-ease); }
+[data-rb~="tilted"] { transform-style: preserve-3d; transition: transform 240ms var(--rb-ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-split-inner, .rb-blur-word, [data-rb~="animated-content"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .rb-loop-track, [data-rb~="shiny-text"], [data-rb~="border-beam"]::after {
+    animation: none !important;
+  }
+}
